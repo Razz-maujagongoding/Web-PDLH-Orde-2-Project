@@ -1,59 +1,267 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PD Linear Ordo 2</title>
-<!-- Aplikasi ini berdiri sendiri: index.html + style.css + script.js. Font Google bersifat opsional (ada font cadangan bila offline). -->
+<title>PDLH Ordo 2</title>
+<!--
+  Aplikasi ini berdiri sendiri: index.html + style.css + script.js (tanpa pustaka luar).
+  Font Google bersifat opsional; kalau offline, browser memakai font cadangan.
+
+  Aturan penulisan teks di file ini:
+  - Elemen berkelas "tx" boleh berisi rumus LaTeX di antara tanda dolar, misalnya $y''+y=0$.
+  - Di HTML, tulis tanda kurang dari sebagai \lt dan lebih dari sebagai \gt di dalam rumus.
+-->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body><div class="w">
-<header class="card"><h1 class="px">PD LINEAR ORDO 2</h1><div class="sub tx">$Ay''+By'+Cy=g(x)$ · homogen ($g=0$) dan tak homogen ($g\neq0$) · ubah apa saja, lihat solusinya langsung berubah</div></header>
-<nav><button class="btn on" data-t="0">1. LAB</button><button class="btn" data-t="1">2. MATERI</button><button class="btn" data-t="2">3. BEDAH 3 KASUS</button><button class="btn" data-t="3">4. TAK HOMOGEN</button><button class="btn" data-t="4">5. BANK SOAL</button></nav>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="w">
 
-<section class="tab on"><div class="g2">
-<div class="card"><h2 class="px">KONTROL BEBAS</h2><div class="eq mono" id="eq"></div><div class="warn" id="warn"></div><div id="sl"></div>
-<div class="note tx"><b>Cara membaca kontrol.</b> Persamaan yang diselesaikan adalah $Ay''+By'+Cy=0$. $A$, $B$, $C$ adalah koefisien yang menentukan jenis persamaannya. $y(0)$ adalah posisi awal, yaitu tinggi kurva saat $x=0$. $y'(0)$ adalah kemiringan awal, yaitu seberapa curam kurva saat mulai (jika $y$ adalah posisi benda, ini kecepatan awalnya). Ketik angka apa pun, tanpa batas; slider hanya jalan pintas. Mulailah dengan menekan ACAK atau mengubah satu angka, lalu lihat grafik dan langkah solver ikut berubah.</div>
-<div class="pre"><button class="btn" id="rnd">ACAK</button></div>
-<h2 class="px" style="margin-top:12px">TAMPILKAN</h2>
-<div class="xl">
-<label><input type="checkbox" id="o_tg" checked><i style="--c:#6042a6"></i><span class="tx">garis singgung di $x=0$ <small>kemiringannya $y'(0)$; tarik ujungnya di grafik untuk mengubahnya</small></span></label>
-<label><input type="checkbox" id="o_d1"><i style="--c:#2d70b3"></i><span class="tx">$y'(x)$ <small>laju perubahan: seberapa curam kurva di tiap titik</small></span></label>
-<label><input type="checkbox" id="o_d2"><i style="--c:#c74440"></i><span class="tx">$y''(x)$ <small>percepatan: seberapa cepat kemiringan itu berubah</small></span></label>
-<label><input type="checkbox" id="o_bs"><i style="--c:#8f8f8f"></i><span class="tx">$c_1f_1$ dan $c_2f_2$ <small>dua komponen yang dijumlahkan menjadi $y(x)$</small></span></label></div></div>
-<div><div class="card"><h2 class="px">GRAFIK</h2><div class="note tx"><b>Apa ini?</b> Grafik jawaban $y(x)$ dari persamaan di kiri: sumbu mendatar adalah $x$, sumbu tegak adalah nilai $y$. <b>Gunanya:</b> melihat sekilas apakah jawabannya meluruh, membesar, atau bergelombang, dan mengecek bahwa hasil hitungan di solver cocok dengan gambarnya.</div><canvas id="cv"></canvas>
-<div class="pre"><button class="btn" id="zi">＋ ZOOM</button><button class="btn" id="zo">－ ZOOM</button><button class="btn" id="zf">FIT / RESET</button><button class="btn" id="pp">▶ PLAY</button></div>
-<div class="lg" id="lg0"></div><p class="sub">Scroll = zoom · seret = geser · Shift+scroll = zoom X saja · Alt+scroll = zoom Y saja · klik 2× = reset · di HP: cubit &amp; geser. Arahkan kursor untuk membaca nilai.</p></div>
-<div class="card"><h2 class="px">SOLVER LANGKAH DEMI LANGKAH</h2><div class="term mono" id="term"></div></div></div></div></section>
+<header class="card">
+  <h1 class="px">PDLH ORDO 2</h1>
+  <div class="sub tx">Persamaan diferensial linear ordo 2 berkoefisien konstan, $Ay''+By'+Cy=g(x)$.
+    Kasus homogen ($g=0$) dipakai sebagai contoh utama, lalu diperluas ke kasus tak homogen ($g\neq0$).
+    Ubah apa saja dan lihat solusinya langsung berubah.</div>
+</header>
 
+<nav>
+  <button class="btn on" data-t="0">1. LAB</button>
+  <button class="btn" data-t="1">2. MATERI</button>
+  <button class="btn" data-t="2">3. BEDAH 3 KASUS</button>
+  <button class="btn" data-t="3">4. TAK HOMOGEN</button>
+  <button class="btn" data-t="4">5. BANK SOAL</button>
+</nav>
+
+<!-- ===================== TAB 1: LAB ===================== -->
+<section class="tab on">
+  <div class="g2">
+    <div class="card">
+      <h2 class="px">KONTROL BEBAS</h2>
+      <div class="eq mono" id="eq"></div>
+      <div class="warn" id="warn"></div>
+      <div id="sl"></div>
+      <div class="note tx"><b>Cara membaca kontrol.</b> Persamaan yang diselesaikan adalah $Ay''+By'+Cy=0$.
+        Ketik angka apa pun di kotak (slider hanya jalan pintas). Agar hasil tetap bisa ditampilkan akurat,
+        pakai $0{,}001\le|A|\le10\,000$ dan $|B|,|C|,|y(0)|,|y'(0)|\le10\,000$.
+        Mulailah dengan menekan ACAK atau mengubah satu angka, lalu lihat grafik dan langkah solver ikut berubah.</div>
+      <div class="note tx"><b>Arti fisis tiap besaran.</b> Bacalah persamaan ini sebagai balok yang dipasang pada pegas
+        dan peredam kejut; ia adalah hukum Newton, $Ay''=-By'-Cy$ (massa kali percepatan = gaya redaman + gaya pegas).
+        <ul>
+          <li>$x$ = waktu, $y(x)$ = simpangan balok dari posisi seimbang.</li>
+          <li>$A$ = massa (kelembaman). Makin besar, balok makin sulit digerakkan dan dihentikan. Pada rangkaian RLC, $A$ = induktansi $L$.</li>
+          <li>$B$ = koefisien redaman (gesekan atau peredam). $B\gt0$ membuang energi, $B=0$ tanpa gesekan. Pada rangkaian RLC, $B$ = hambatan $R$.</li>
+          <li>$C$ = kekakuan pegas. Makin besar, gaya yang menarik balok kembali makin kuat. Pada rangkaian RLC, $C$ = 1/kapasitansi.</li>
+          <li>$y(0)$ = posisi awal, $y'(0)$ = kecepatan awal. Setelah dilepas, tidak ada dorongan lain.</li>
+          <li>Diskriminan $D=B^2-4AC$ membandingkan redaman dengan batas kritis $2\sqrt{AC}$: $D\lt0$ berarti berayun, $D=0$ batas kritis, $D\gt0$ merayap.</li>
+        </ul></div>
+      <div class="pre"><button class="btn" id="rnd">ACAK</button></div>
+      <h2 class="px" style="margin-top:12px">TAMPILKAN</h2>
+      <div class="xl">
+        <label><input type="checkbox" id="o_tg" checked><i style="--c:#6042a6"></i>
+          <span class="tx">garis singgung di $x=0$ <small>kemiringannya $y'(0)$ (kecepatan awal); tarik ujungnya di grafik untuk mengubahnya</small></span></label>
+        <label><input type="checkbox" id="o_d1"><i style="--c:#2d70b3"></i>
+          <span class="tx">$y'(x)$ <small>kecepatan balok di tiap saat (laju perubahan simpangan)</small></span></label>
+        <label><input type="checkbox" id="o_d2"><i style="--c:#c74440"></i>
+          <span class="tx">$y''(x)$ <small>percepatan balok; sebanding dengan gaya total yang bekerja</small></span></label>
+        <label><input type="checkbox" id="o_bs"><i style="--c:#8f8f8f"></i>
+          <span class="tx">$c_1f_1$ dan $c_2f_2$ <small>dua pola gerak dasar yang dijumlahkan menjadi $y(x)$</small></span></label>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2 class="px">GRAFIK</h2>
+        <div class="note tx"><b>Apa ini?</b> Grafik simpangan $y(x)$: sumbu mendatar adalah waktu $x$, sumbu tegak adalah simpangan $y$.
+          <b>Gunanya:</b> melihat sekilas apakah gerak meluruh, membesar, atau bergelombang, dan mengecek bahwa hasil hitungan di solver cocok dengan gambarnya.</div>
+        <canvas id="cv"></canvas>
+        <div class="pre">
+          <button class="btn" id="zi">＋ ZOOM</button>
+          <button class="btn" id="zo">－ ZOOM</button>
+          <button class="btn" id="zf">FIT / RESET</button>
+          <button class="btn" id="pp">▶ PLAY</button>
+        </div>
+        <div class="lg" id="lg0"></div>
+        <p class="sub">Scroll = zoom · seret = geser · Shift+scroll = zoom X saja · Alt+scroll = zoom Y saja · klik 2× = reset · di HP: cubit dan geser. Arahkan kursor untuk membaca nilai.</p>
+      </div>
+      <div class="card">
+        <h2 class="px">SOLVER LANGKAH DEMI LANGKAH</h2>
+        <div class="term mono" id="term"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 2: MATERI ===================== -->
 <section class="tab">
-<div class="card"><h2 class="px">1 · MENEBAK y = e^(rx)</h2><p class="tx"><b>Idenya:</b> kita menebak jawabannya berbentuk $y=e^{rx}$, karena turunan fungsi eksponensial tetap berbentuk eksponensial. Maka $y'=r\,e^{rx}$ dan $y''=r^2e^{rx}$. Jika dimasukkan ke $Ay''+By'+Cy$, hasilnya $(Ar^2+Br+C)\,e^{rx}$. Karena $e^{rx}\neq0$, tebakan itu benar hanya jika $p(r)=Ar^2+Br+C=0$ (disebut persamaan karakteristik). <b>Cobalah:</b> geser $r$ dan perhatikan garis putus oranye di grafik kanan; ia menjadi nol tepat di akar. ($A,B,C$ diambil dari tab Lab.)</p>
-<div class="ge"><div><canvas id="c1a" class="sm"></canvas><div class="lg" id="lg1"></div></div><div><canvas id="c1b" class="sm"></canvas><div class="lg" id="lg2"></div></div></div>
-<div class="row"><b class="mono">r =</b><b class="mono" id="rv"></b><input type="range" id="rr" min="-10" max="10" step=".05" value="-2"></div>
-<div class="pre"><button class="btn" id="jr">LONCAT KE AKAR</button></div><div class="term mono" id="t1"></div></div>
-<div class="card"><h2 class="px">2 · KOMBINASI LINEAR</h2><p class="tx"><b>Idenya:</b> dari bagian sebelumnya kita mendapat dua solusi dasar $f_1$ dan $f_2$. Karena persamaannya linear, campuran apa pun $y=c_1f_1+c_2f_2$ juga solusi. <b>Cobalah:</b> ubah $c_1$ dan $c_2$ sampai kurva $c_1f_1+c_2f_2$ menimpa kurva solusi MNA (target), yaitu solusi yang memenuhi $y(0)$ dan $y'(0)$ dari tab Lab. Hanya satu pasangan $(c_1,c_2)$ yang cocok, itulah sebabnya solusi masalah nilai awal (MNA) bersifat tunggal.</p>
-<div class="note tx"><b>Struktur ruang solusi.</b> Definisikan operator linear $L[y]=Ay''+By'+Cy$. Himpunan solusi homogen $\ker(L)=\{y\in C^2(\mathbb{R}):L[y]=0\}$ membentuk ruang vektor berdimensi 2, dan $\{f_1,f_2\}$ adalah basisnya. Jadi $c_1$ dan $c_2$ adalah koordinat solusi terhadap basis itu; mengubah $c_1,c_2$ di bawah berarti bergerak di dalam ruang vektor tersebut.</div><canvas id="c2" class="sm"></canvas><div class="lg" id="lg3"></div>
-<div class="row"><b class="mono">c₁ =</b><b class="mono" id="v1"></b><input type="range" id="cc1" min="-15" max="15" step=".05" value="1"></div>
-<div class="row"><b class="mono">c₂ =</b><b class="mono" id="v2"></b><input type="range" id="cc2" min="-15" max="15" step=".05" value="1"></div>
-<div class="pre"><button class="btn" id="sn">SETEL KE SOLUSI MNA</button></div><div class="term mono" id="t2"></div></div>
-<div class="card"><h2 class="px">3 · UJI WRONSKIAN</h2><p class="tx"><b>Idenya:</b> agar $c_1f_1+c_2f_2$ benar-benar memuat semua solusi, $f_1$ dan $f_2$ harus bebas linear (tidak ada yang hanya kelipatan yang lain). Ujinya adalah Wronskian $W=f_1f_2'-f_2f_1'$. <b>Cobalah:</b> tekan tombol di bawah untuk memaksa $f_2=2f_1$, lalu lihat $W$ jatuh menjadi nol; itu tanda keduanya tidak bebas.</p>
-<div class="note tx"><b>Teorema Abel.</b> Wronskian dua solusi memenuhi $W'=-\frac{B}{A}W$, sehingga $W(x)=W(0)\,e^{-\frac{B}{A}x}$. Akibatnya hanya ada dua kemungkinan: $W\equiv0$ (jika $W(0)=0$, solusi bergantung linear) atau $W$ tidak pernah nol (jika $W(0)\neq0$, solusi bebas linear). Tidak ada kasus di tengah. Pada grafik, $f_2=2f_1$ membuat $W(0)=0$ sehingga $W$ rata di nol.</div><canvas id="c3" class="sm"></canvas><div class="lg" id="lg4"></div><div class="pre"><button class="btn" id="dp">JADIKAN f₂ = 2·f₁</button></div><div class="term mono" id="t3"></div></div></section>
+  <div class="card">
+    <h2 class="px">1 · MENEBAK y = e^(rx)</h2>
+    <p class="tx"><b>Idenya:</b> kita menebak jawabannya berbentuk $y=e^{rx}$, karena turunan fungsi eksponensial tetap berbentuk eksponensial.
+      Maka $y'=r\,e^{rx}$ dan $y''=r^2e^{rx}$. Jika dimasukkan ke $Ay''+By'+Cy$, hasilnya $(Ar^2+Br+C)\,e^{rx}$.
+      Karena $e^{rx}\neq0$, tebakan itu benar hanya jika $p(r)=Ar^2+Br+C=0$ (persamaan karakteristik).
+      <b>Cobalah:</b> geser $r$ dan perhatikan garis putus oranye di grafik kanan; ia menjadi nol tepat di akar. ($A,B,C$ diambil dari tab Lab.)</p>
+    <div class="note tx"><b>Arti fisis.</b> $e^{rx}$ adalah satu pola gerak yang bentuknya tidak berubah saat diturunkan.
+      Jika $r\lt0$ pola itu meluruh (balok menuju posisi seimbang), jika $r\gt0$ pola itu membesar (sistem tidak stabil),
+      dan jika $r$ kompleks pola itu bergelombang. Persamaan karakteristik bertanya: kecepatan peluruhan atau pertumbuhan $r$ berapa
+      yang membuat gaya redaman, gaya pegas, dan percepatan saling meniadakan?</div>
+    <div class="ge">
+      <div><canvas id="c1a" class="sm"></canvas><div class="lg" id="lg1"></div></div>
+      <div><canvas id="c1b" class="sm"></canvas><div class="lg" id="lg2"></div></div>
+    </div>
+    <div class="row"><b class="mono">r =</b><b class="mono" id="rv"></b>
+      <input type="range" id="rr" min="-10" max="10" step=".05" value="-2"></div>
+    <div class="pre"><button class="btn" id="jr">LONCAT KE AKAR</button></div>
+    <div class="term mono" id="t1"></div>
+  </div>
 
-<section class="tab">
-<div class="card"><h2 class="px">AKAR MENENTUKAN PERILAKU</h2>
-<div class="pre"><button class="btn on" data-m="r">AKAR REAL</button><button class="btn" data-m="c">AKAR KOMPLEKS</button><button class="btn" id="eqr">SAMAKAN AKAR</button><button class="btn" id="kp">❚❚ PAUSE</button></div>
-<div id="ks"></div><div class="term mono" id="kt"></div><div class="note tx"><b>Idenya:</b> akar persamaan karakteristik menentukan watak solusi. Dengan $A=1$, persamaan $y''+By'+Cy=0$ mirip balok pada pegas: $C$ adalah kekakuan pegas dan $B$ adalah redaman (peredam kejut). Balok ditarik ke $y(0)=1$ lalu dilepas tanpa dorongan, $y'(0)=0$. <b>Cobalah:</b> geser akar dan lihat tiga kasus muncul: dua akar real berbeda (kasus 1), akar kembar (kasus 2, tekan SAMAKAN AKAR), dan akar kompleks (kasus 3, pilih AKAR KOMPLEKS). Ketiga gambar di bawah ikut berubah.</div></div>
-<div class="ge"><div class="card"><h2 class="px">PETA AKAR</h2><canvas id="k1" class="sm"></canvas><div class="lg" id="lg5"></div></div><div class="card"><h2 class="px">KURVA y(x)</h2><canvas id="k2" class="sm"></canvas><div class="lg" id="lg6"></div></div></div>
-<div class="card"><h2 class="px">ANALOGI PEGAS</h2><canvas id="k3" style="height:130px;cursor:default"></canvas><div class="lg" id="lg7"></div></div></section>
+  <div class="card">
+    <h2 class="px">2 · KOMBINASI LINEAR</h2>
+    <p class="tx"><b>Idenya:</b> dari bagian sebelumnya kita mendapat dua solusi dasar $f_1$ dan $f_2$.
+      Karena persamaannya linear, campuran apa pun $y=c_1f_1+c_2f_2$ juga solusi.
+      <b>Cobalah:</b> ubah $c_1$ dan $c_2$ sampai kurva $c_1f_1+c_2f_2$ menimpa kurva solusi MNA (target), yaitu solusi yang memenuhi $y(0)$ dan $y'(0)$ dari tab Lab.
+      Hanya satu pasangan $(c_1,c_2)$ yang cocok, itulah sebabnya solusi masalah nilai awal (MNA) bersifat tunggal.</p>
+    <div class="note tx"><b>Arti fisis.</b> Gerak balok yang sebenarnya adalah campuran dua pola gerak dasar.
+      $c_1$ dan $c_2$ menyatakan seberapa banyak tiap pola dipakai, dan nilainya ditentukan oleh cara balok dilepas:
+      posisi awal $y(0)$ dan kecepatan awal $y'(0)$. Dua syarat awal, dua konstanta; itu sebabnya satu kondisi awal selalu menghasilkan tepat satu gerak.</div>
+    <div class="note tx"><b>Struktur ruang solusi.</b> Definisikan operator linear $L[y]=Ay''+By'+Cy$.
+      Himpunan solusi homogen $\ker(L)=\{y\in C^2(\mathbb{R}):L[y]=0\}$ membentuk ruang vektor berdimensi 2, dan $\{f_1,f_2\}$ adalah basisnya.
+      Jadi $c_1$ dan $c_2$ adalah koordinat solusi terhadap basis itu; mengubah $c_1,c_2$ di bawah berarti bergerak di dalam ruang vektor tersebut.</div>
+    <canvas id="c2" class="sm"></canvas><div class="lg" id="lg3"></div>
+    <div class="row"><b class="mono">c₁ =</b><b class="mono" id="v1"></b>
+      <input type="range" id="cc1" min="-15" max="15" step=".05" value="1"></div>
+    <div class="row"><b class="mono">c₂ =</b><b class="mono" id="v2"></b>
+      <input type="range" id="cc2" min="-15" max="15" step=".05" value="1"></div>
+    <div class="pre"><button class="btn" id="sn">SETEL KE SOLUSI MNA</button></div>
+    <div class="term mono" id="t2"></div>
+  </div>
 
+  <div class="card">
+    <h2 class="px">3 · UJI WRONSKIAN</h2>
+    <p class="tx"><b>Idenya:</b> agar $c_1f_1+c_2f_2$ benar-benar memuat semua solusi, $f_1$ dan $f_2$ harus bebas linear (tidak ada yang hanya kelipatan yang lain).
+      Ujinya adalah Wronskian $W=f_1f_2'-f_2f_1'$.
+      <b>Cobalah:</b> tekan tombol di bawah untuk memaksa $f_2=2f_1$, lalu lihat $W$ jatuh menjadi nol; itu tanda keduanya tidak bebas.</p>
+    <div class="note tx"><b>Arti fisis.</b> Dua pola gerak yang bebas linear benar-benar berbeda: satu tidak bisa dibuat dari yang lain.
+      Hanya dengan dua pola yang berbeda kita bisa menyusun gerak untuk setiap kombinasi posisi dan kecepatan awal.
+      Jika $f_2$ hanya kelipatan $f_1$, kita sebenarnya hanya punya satu pola, sehingga banyak kondisi awal tidak bisa dipenuhi.</div>
+    <div class="note tx"><b>Teorema Abel.</b> Wronskian dua solusi memenuhi $W'=-\frac{B}{A}W$, sehingga $W(x)=W(0)\,e^{-\frac{B}{A}x}$.
+      Akibatnya hanya ada dua kemungkinan: $W\equiv0$ (jika $W(0)=0$, solusi bergantung linear) atau $W$ tidak pernah nol (jika $W(0)\neq0$, solusi bebas linear).
+      Tidak ada kasus di tengah. Pada grafik, $f_2=2f_1$ membuat $W(0)=0$ sehingga $W$ rata di nol.</div>
+    <canvas id="c3" class="sm"></canvas><div class="lg" id="lg4"></div>
+    <div class="pre"><button class="btn" id="dp">JADIKAN f₂ = 2·f₁</button></div>
+    <div class="term mono" id="t3"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3: BEDAH 3 KASUS ===================== -->
 <section class="tab">
-<div class="note tx"><b>Idenya:</b> sampai sekarang sistem bergerak bebas. Di sini ada gaya luar periodik, sehingga persamaannya menjadi tak homogen: $Ay''+By'+Cy=F_0\cos\omega x$. Solusinya selalu berbentuk $y=y_h+y_p$: $y_h$ adalah gerak bebas (solusi homogen dari tab sebelumnya) dan $y_p$ adalah respons terhadap gaya luar yang dicari dengan koefisien tak tentu. <b>Cobalah:</b> atur $B=0$, lalu tekan tombol $\omega=\omega_0$ dan lihat amplitudo $y_p$ membengkak. Itulah resonansi. Coba juga menaikkan $B$ dan lihat $y_h$ meluruh.</div>
-<div class="note tx"><b>Struktur solusi.</b> Dengan $L[y]=Ay''+By'+Cy$, himpunan solusi $L[y]=g(x)$ bukan ruang vektor (jumlah dua solusi bukan solusi), melainkan subruang afin $y_p+\ker(L)$: ruang vektor $\ker(L)$ yang digeser sejauh satu solusi khusus $y_p$. Itulah alasan $y=y_h+y_p$ memuat semua solusi. <b>Aturan modifikasi:</b> jika mode gaya luar berimpit dengan akar karakteristik berulang $s$ kali ($s\in\{0,1,2\}$), tebakan $y_p$ dikalikan $x^s$. Untuk gaya periodik, $s=1$ terjadi tepat saat $B=0$ dan $\omega=\omega_0$.</div>
-<div class="g2"><div class="card"><h2 class="px">KONTROL</h2><div class="eq mono" id="neq"></div><div id="nsl"></div>
-<div class="pre"><button class="btn" id="nw0">&omega; = &omega;&#8320; (RESONANSI)</button><button class="btn" id="nb0">B = 0</button></div><div class="term mono" id="ni"></div></div>
-<div class="card"><h2 class="px">GRAFIK y(x)</h2><canvas id="n1"></canvas><div class="lg" id="lg8"></div></div></div>
-<div class="ge"><div class="card"><h2 class="px">KURVA RESONANSI</h2><div class="note tx"><b>Apa ini?</b> Grafik seberapa besar amplitudo $y_p$ untuk setiap frekuensi gaya $\omega$. <b>Gunanya:</b> menemukan frekuensi berbahaya (puncak kurva) agar struktur seperti jembatan atau suspensi tidak diberi gaya pada frekuensi tersebut.</div><canvas id="n2" class="sm"></canvas><div class="lg" id="lg9"></div></div>
-<div class="card"><h2 class="px">SOLVER LANGKAH DEMI LANGKAH</h2><div class="term mono" id="nt"></div></div></div></section>
-<section class="tab"><div class="card"><h2 class="px">BANK SOAL &amp; GENERATOR LATIHAN</h2><p class="sub">Soal dibangkitkan algoritma dengan koefisien acak, sehingga kunci jawaban dan pembahasannya dijamin benar secara aljabar (bebas salah hitung). Riwayat soal disimpan di browser agar tidak ada soal yang kembar.</p>
-<div class="pre"><label class="sub">Kasus<select id="sk"><option value="0">acak</option><option value="1">1: akar real berbeda</option><option value="2">2: akar kembar</option><option value="3">3: akar kompleks</option></select></label><label class="sub">Jenis<select id="sj"><option value="0">acak</option><option value="1">solusi umum</option><option value="2">dengan syarat awal (MNA)</option></select></label><label class="sub">Tingkat<select id="st"><option value="1">mudah</option><option value="2" selected>sedang</option><option value="3">sulit</option></select></label></div>
-<div class="pre"><button class="btn" id="nq">BUAT SOAL BARU</button><span class="mono" id="qsc">Skor 0/0</span></div><div class="sub" id="qm"></div></div>
-<div class="card" id="qb" style="display:none"><p class="sub" id="qc"></p><p id="qq"></p><div id="qo"></div><button class="btn" id="qk" style="margin-top:8px">CEK JAWABAN</button><div class="ex" id="qx"></div></div></section>
+  <div class="card">
+    <h2 class="px">AKAR MENENTUKAN PERILAKU</h2>
+    <div class="pre">
+      <button class="btn on" data-m="r">AKAR REAL</button>
+      <button class="btn" data-m="c">AKAR KOMPLEKS</button>
+      <button class="btn" id="eqr">SAMAKAN AKAR</button>
+      <button class="btn" id="kp">❚❚ PAUSE</button>
+    </div>
+    <div id="ks"></div>
+    <div class="term mono" id="kt"></div>
+    <div class="note tx"><b>Idenya:</b> akar persamaan karakteristik menentukan watak solusi. Dengan $A=1$, persamaan $y''+By'+Cy=0$ adalah balok pada pegas:
+      $C$ kekakuan pegas, $B$ redaman (peredam kejut). Balok ditarik ke $y(0)=1$ lalu dilepas tanpa dorongan, $y'(0)=0$.
+      <b>Cobalah:</b> geser akar dan lihat tiga kasus muncul: dua akar real berbeda (kasus 1), akar kembar (kasus 2, tekan SAMAKAN AKAR),
+      dan akar kompleks (kasus 3, pilih AKAR KOMPLEKS). Ketiga gambar di bawah ikut berubah.</div>
+    <div class="note tx"><b>Tiga watak, tiga contoh nyata.</b>
+      <ul>
+        <li><b>Kasus 1, redaman berlebih ($D\gt0$):</b> gesekan sangat kuat, seperti sendok di madu atau pintu hidrolik yang menutup pelan. Tidak ada ayunan; kembali ke seimbang lambat.</li>
+        <li><b>Kasus 2, redaman kritis ($D=0$):</b> tepat di batas. Kembali ke seimbang paling cepat tanpa berayun; inilah target perancang peredam kejut mobil dan pintu otomatis.</li>
+        <li><b>Kasus 3, redaman kurang ($D\lt0$):</b> berayun sambil mengecil, seperti bandul, senar gitar, atau garpu tala. Bagian real akar mengatur seberapa cepat mengecil, bagian imajiner mengatur seberapa cepat berayun.</li>
+      </ul>
+      Analogi listrik: persamaan yang sama berlaku untuk muatan $q$ pada rangkaian RLC, $Lq''+Rq'+q/C_k=0$ dengan $A=L$, $B=R$, $C=1/C_k$.
+      Redaman berlebih, kritis, dan kurang menjadi rangkaian yang meluruh pelan, tercepat tanpa osilasi, dan berosilasi meluruh.</div>
+  </div>
+  <div class="ge">
+    <div class="card"><h2 class="px">PETA AKAR</h2><canvas id="k1" class="sm"></canvas><div class="lg" id="lg5"></div></div>
+    <div class="card"><h2 class="px">KURVA y(x)</h2><canvas id="k2" class="sm"></canvas><div class="lg" id="lg6"></div></div>
+  </div>
+  <div class="card">
+    <h2 class="px">ANALOGI PEGAS</h2>
+    <canvas id="k3" style="height:130px;cursor:default"></canvas>
+    <div class="lg" id="lg7"></div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4: TAK HOMOGEN & RESONANSI ===================== -->
+<section class="tab">
+  <div class="note tx"><b>Idenya:</b> sampai sekarang sistem bergerak bebas. Di sini ada gaya luar periodik, sehingga persamaannya tak homogen:
+    $Ay''+By'+Cy=F_0\cos\omega x$. Solusinya selalu berbentuk $y=y_h+y_p$: $y_h$ adalah gerak bebas (solusi homogen dari tab sebelumnya)
+    dan $y_p$ adalah respons terhadap gaya luar yang dicari dengan koefisien tak tentu.
+    <b>Cobalah:</b> atur $B=0$, lalu tekan tombol $\omega=\omega_0$ dan lihat amplitudo $y_p$ membengkak. Itulah resonansi. Coba juga menaikkan $B$ dan lihat $y_h$ meluruh.</div>
+  <div class="note tx"><b>Arti fisis tiap besaran.</b>
+    <ul>
+      <li>$A$ massa, $B$ redaman, $C$ kekakuan pegas, $y$ simpangan, sama seperti sebelumnya.</li>
+      <li>$F_0$ = dorongan maksimum dari luar, dan $\omega$ = seberapa cepat arah dorongan berganti (frekuensi sudut gaya).</li>
+      <li>$\omega_0=\sqrt{C/A}$ = frekuensi alami: irama ayunan sistem bila dibiarkan sendiri tanpa gesekan.</li>
+      <li>$y_h$ = ingatan sistem akan kondisi awalnya. Dengan redaman ia meluruh, sehingga disebut <b>transien</b>.</li>
+      <li>$y_p$ = gerak yang dipaksakan oleh gaya luar dan bertahan selamanya, disebut <b>keadaan tunak</b>.</li>
+    </ul></div>
+  <div class="note tx"><b>Struktur solusi.</b> Dengan $L[y]=Ay''+By'+Cy$, himpunan solusi $L[y]=g(x)$ bukan ruang vektor (jumlah dua solusi bukan solusi),
+    melainkan subruang afin $y_p+\ker(L)$: ruang vektor $\ker(L)$ yang digeser sejauh satu solusi khusus $y_p$. Itulah alasan $y=y_h+y_p$ memuat semua solusi.
+    <b>Aturan modifikasi:</b> jika mode gaya luar berimpit dengan akar karakteristik berulang $s$ kali ($s\in\{0,1,2\}$), tebakan $y_p$ dikalikan $x^s$.
+    Untuk gaya periodik, $s=1$ terjadi tepat saat $B=0$ dan $\omega=\omega_0$.</div>
+  <div class="g2">
+    <div class="card">
+      <h2 class="px">KONTROL</h2>
+      <div class="eq mono" id="neq"></div>
+      <div id="nsl"></div>
+      <div class="pre">
+        <button class="btn" id="nw0">ω = ω₀ (RESONANSI)</button>
+        <button class="btn" id="nb0">B = 0</button>
+      </div>
+      <div class="term mono" id="ni"></div>
+    </div>
+    <div class="card">
+      <h2 class="px">GRAFIK y(x)</h2>
+      <canvas id="n1"></canvas>
+      <div class="lg" id="lg8"></div>
+    </div>
+  </div>
+  <div class="ge">
+    <div class="card">
+      <h2 class="px">KURVA RESONANSI</h2>
+      <div class="note tx"><b>Apa ini?</b> Grafik seberapa besar amplitudo $y_p$ untuk setiap frekuensi gaya $\omega$.
+        <b>Gunanya:</b> menemukan frekuensi berbahaya (puncak kurva) agar struktur seperti jembatan, bangunan, atau suspensi tidak diberi gaya berulang pada frekuensi tersebut.
+        Pada rangkaian radio, puncak yang sama dipakai untuk menala stasiun.</div>
+      <canvas id="n2" class="sm"></canvas>
+      <div class="lg" id="lg9"></div>
+    </div>
+    <div class="card">
+      <h2 class="px">SOLVER LANGKAH DEMI LANGKAH</h2>
+      <div class="term mono" id="nt"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 5: BANK SOAL ===================== -->
+<section class="tab">
+  <div class="card">
+    <h2 class="px">BANK SOAL &amp; GENERATOR LATIHAN</h2>
+    <p class="sub">Soal dibangkitkan algoritma dengan koefisien acak, sehingga kunci jawaban dan pembahasannya dijamin benar secara aljabar (bebas salah hitung).
+      Riwayat soal disimpan di browser agar tidak ada soal yang kembar.</p>
+    <div class="pre">
+      <label class="sub">Kasus<select id="sk"><option value="0">acak</option><option value="1">1: akar real berbeda</option><option value="2">2: akar kembar</option><option value="3">3: akar kompleks</option></select></label>
+      <label class="sub">Jenis<select id="sj"><option value="0">acak</option><option value="1">solusi umum</option><option value="2">dengan syarat awal (MNA)</option></select></label>
+      <label class="sub">Tingkat<select id="st"><option value="1">mudah</option><option value="2" selected>sedang</option><option value="3">sulit</option></select></label>
+    </div>
+    <div class="pre"><button class="btn" id="nq">BUAT SOAL BARU</button><span class="mono" id="qsc">Skor 0/0</span></div>
+    <div class="sub" id="qm"></div>
+  </div>
+  <div class="card" id="qb" style="display:none">
+    <p class="sub" id="qc"></p>
+    <p id="qq"></p>
+    <div id="qo"></div>
+    <button class="btn" id="qk" style="margin-top:8px">CEK JAWABAN</button>
+    <div class="ex" id="qx"></div>
+  </div>
+</section>
+
 </div>
-<script src="script.js"></script></body></html>
+<script src="script.js"></script>
+</body>
+</html>
