@@ -24,7 +24,7 @@
   const KONFIG = {
     video: 'tutorial.mp4',               // nama file video, satu folder dengan index.html
     poster: '',                          // opsional: gambar sampul, misalnya 'tutorial.jpg'
-    judul: 'Cara memakai PDLH Ordo 2',   // judul di kepala jendela
+    judul: 'Cara memakai ODE2LAB',   // judul di kepala jendela
     tampilOtomatis: true,                // true = popup muncul sendiri saat web dibuka
     cobaPutarOtomatis: false,            // true = coba langsung memutar (umumnya diblokir browser bila bersuara)
     loncat: 10,                          // detik untuk tombol mundur / maju
