@@ -1,0 +1,99 @@
+/* =====================================================================
+   tutorial.css — tampilan popup video tutorial (fitur tambahan)
+   Semua kelas berawalan "tut-" supaya tidak bentrok dengan style.css.
+   Warna mengikuti variabel di style.css (--card, --bd, --y, ...); nilai
+   setelah koma adalah cadangan bila variabel tidak ada.
+   ===================================================================== */
+
+/* ---------- 1. Mode BESAR: jendela di tengah dengan latar redup ---------- */
+.tut {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+  background: rgba(8, 9, 16, .85);
+}
+/* Atribut [hidden] kalah oleh display:flex di atas, jadi dipaksa di sini. */
+.tut[hidden], .tut [hidden], .tut-buka[hidden] { display: none !important; }
+
+.tut-win {
+  width: min(940px, 100%); max-height: 100%;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card, #262B44);
+  border: 3px solid var(--bd, #5A6988);
+  box-shadow: 4px 4px 0 var(--sh, #0F101A);
+  color: var(--tx, #E8EAF6);
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+}
+
+/* ---------- 2. Kepala, layar video, bilah kontrol ---------- */
+.tut-kepala {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 8px 10px; background: var(--sh, #0F101A);
+}
+.tut-judul { font: 10px/1.5 'Press Start 2P', monospace; color: var(--y, #FFCD75); min-width: 0; overflow-wrap: anywhere; }
+.tut-aksi { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tut-win button {
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+  background: var(--bd, #5A6988); color: #fff;
+  border: 2px solid var(--sh, #0F101A);
+  padding: 9px 10px; min-height: 36px; cursor: pointer;
+}
+.tut-win button:hover { filter: brightness(1.2); }
+.tut-win .tut-lewati { background: var(--o, #EF7D57); color: #0F101A; }
+
+.tut-layar { position: relative; background: #000; aspect-ratio: 16 / 9; max-height: calc(100vh - 170px); min-height: 0; }
+.tut-layar video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+.tut-win .tut-mulai {                      /* tombol besar menutupi layar sebelum video diputar */
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  background: rgba(0, 0, 0, .5); color: #fff;
+  font: 12px/1.8 'Press Start 2P', monospace;
+}
+.tut-pesan {                               /* pesan bila file video tidak ditemukan */
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 16px; text-align: center; color: #fff; background: rgba(0, 0, 0, .85);
+}
+
+.tut-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; }
+/* Selektor diawali .tut-win agar menang atas aturan input[type=range] { width: 100% } di style.css */
+.tut-win .tut-seek { flex: 1 1 140px; width: auto; min-width: 100px; accent-color: var(--y, #FFCD75); }
+.tut-win .tut-vol  { flex: none; width: 80px; accent-color: var(--y, #FFCD75); }
+.tut-waktu { font: 12px 'JetBrains Mono', ui-monospace, monospace; color: var(--mut, #94A3C4); white-space: nowrap; }
+.tut-ingat { display: flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; color: var(--mut, #94A3C4); cursor: pointer; }
+
+/* ---------- 3. Mode MINI: kotak kecil di pojok kanan bawah, halaman tetap bisa dipakai ---------- */
+.tut-mini { inset: auto 14px 14px auto; width: min(340px, calc(100vw - 28px)); padding: 0; background: none; display: block; pointer-events: none; }
+.tut-mini .tut-win { width: 100%; pointer-events: auto; }
+.tut-mini .tut-kepala { padding: 6px 8px; }
+.tut-mini .tut-judul { font-size: 8px; }
+.tut-mini .tut-win button { padding: 7px 8px; min-height: 32px; }
+.tut-mini .tut-bar { padding: 6px 8px; flex-wrap: nowrap; }
+.tut-mini .tut-win .tut-seek { min-width: 40px; }
+.tut-mini .tut-waktu { font-size: 11px; }
+/* "Hanya suara": video disembunyikan tetapi tetap berjalan. */
+.tut-mini.tut-audio .tut-layar { height: 0; aspect-ratio: auto; overflow: hidden; }
+
+/* Tombol yang hanya muncul di satu mode */
+.tut-mini .tut-hanya-besar { display: none !important; }
+.tut-besar .tut-hanya-mini { display: none !important; }
+
+/* ---------- 4. Layar penuh (dua aturan terpisah: sintaks lama dan baru) ---------- */
+.tut-win:fullscreen { width: 100vw; height: 100vh; max-height: none; border: 0; box-shadow: none; }
+.tut-win:fullscreen .tut-layar { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+.tut-win:-webkit-full-screen { width: 100vw; height: 100vh; max-height: none; border: 0; box-shadow: none; }
+.tut-win:-webkit-full-screen .tut-layar { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+
+/* ---------- 5. Tombol "Tutorial" untuk membuka lagi setelah dilewati ---------- */
+.tut-buka {
+  position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 9998;
+  font: 10px/1.5 'Press Start 2P', monospace;
+  background: var(--y, #FFCD75); color: #0F101A;
+  border: 3px solid #0F101A; box-shadow: 3px 3px 0 #0F101A;
+  padding: 10px 12px; cursor: pointer;
+}
+.tut-buka:hover { filter: brightness(1.1); }
+
+@media (max-width: 560px) {
+  .tut { padding: 6px; }
+  .tut-win .tut-vol { display: none; }
+}

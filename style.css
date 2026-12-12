@@ -52,7 +52,7 @@ nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
 /* Dua kolom: .g2 = kontrol sempit + grafik lebar, .ge = dua kolom sama lebar. Di HP jadi satu kolom. */
 .g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; }
 .ge { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 820px) { .g2, .ge { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .g2, .ge { grid-template-columns: minmax(0, 1fr); } }   /* minmax(0,..) mencegah kolom melebar melewati layar HP */
 
 /* ---------- 3. Tombol & input ---------- */
 .btn {
