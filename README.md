@@ -1,6 +1,6 @@
 # 📐 Web PDLH Orde 2 Project
 
-**Creator: 1. Muhammad Rashif Nur Rahman; 2. Moh. Hasby Kurnia Winata; 3. Radho Maycle Putra Ridwan"**
+**Creator: 1. Muhammad Rashif Nur Rahman; 2. Moh. Hasby Kurnia Winata; 3. Radho Maycle Putra Ridwan**
 
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
